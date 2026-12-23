@@ -1,0 +1,84 @@
+{
+  "config": {
+    "benchmark_id": "INV-001",
+    "domain_size": 0.2,
+    "forward_nx": 401,
+    "recon_nx": 101,
+    "c0": 1500.0,
+    "n_sources": 8,
+    "n_sensors": 16,
+    "array_radius": 0.08,
+    "frequencies": [
+      100000.0
+    ],
+    "f0_source": 100000.0,
+    "total_time": 0.0002,
+    "sponge_width": 45,
+    "safety_factor": 0.75,
+    "snr_db": 25.0,
+    "seed": 42,
+    "roi_bounds": [
+      [
+        0.035,
+        0.165
+      ],
+      [
+        0.035,
+        0.165
+      ]
+    ]
+  },
+  "noise_metadata": {
+    "model": "circular_complex_gaussian",
+    "snr_definition": "10 * log10(||y_clean||_2^2 / E[||eps||_2^2])",
+    "target_snr_db": 25.0,
+    "realized_snr_db": 25.543612820015454,
+    "sigma_component": 0.00022802048528948956,
+    "seed": 42
+  },
+  "acquisition_summary": {
+    "forward_interior_shape": [
+      401,
+      401
+    ],
+    "forward_padded_shape": [
+      491,
+      491
+    ],
+    "forward_dx": 0.0005,
+    "forward_dy": 0.0005,
+    "dt": 1.4727540500736377e-07,
+    "nt": 1358,
+    "total_time": 0.0002,
+    "cfl_safety_factor": 0.75,
+    "sponge_width": [
+      45,
+      45
+    ],
+    "sponge_power": 3.0,
+    "sponge_alpha": 6.0,
+    "f0_source": 100000.0,
+    "recon_interior_shape": [
+      101,
+      101
+    ],
+    "recon_dx": 0.002,
+    "recon_dy": 0.002,
+    "recon_roi_bounds": [
+      [
+        0.035,
+        0.165
+      ],
+      [
+        0.035,
+        0.165
+      ]
+    ],
+    "recon_n_params": 4225,
+    "non_inverse_crime_differences": [
+      "Forward grid dx=0.500 mm vs intended reconstruction grid dx=2.000 mm",
+      "Forward CFL safety_factor=0.75 with sponge width=45 cells",
+      "Additive circular complex Gaussian measurement noise"
+    ]
+  }
+}
