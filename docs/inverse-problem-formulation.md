@@ -10,7 +10,7 @@ Under **Model B** (constant-density linear acoustics with spatially uniform equi
 
 $$\frac{1}{c(\mathbf{x})^2}\frac{\partial^2 p}{\partial t^2} - \nabla^2 p = s_p(\mathbf{x}, t)$$
 
-or in the time-harmonic frequency domain under $p(\mathbf{x}, t) = \operatorname{Re}[P(\mathbf{x})e^{-i\omega t}]$:
+or in the time-harmonic frequency domain under $p(\mathbf{x}, t) = \mathrm{Re}[P(\mathbf{x})e^{-i\omega t}]$:
 
 $$\nabla^2 P(\mathbf{x}, \omega) + \frac{\omega^2}{c(\mathbf{x})^2} P(\mathbf{x}, \omega) = -S_p(\mathbf{x}, \omega)$$
 
@@ -40,7 +40,7 @@ We compare three candidate data representations:
 2. **Frequency-domain amplitude only $|P(\mathbf{x}_r, \omega)|$:** Insensitive to phase wrapping but discards phase-delay/travel-time information, worsening non-uniqueness.
 3. **Complex frequency-domain pressure phasors $P(\mathbf{x}_r, \omega_k) \in \mathbb{C}$ (Recommended):** Compact ($N_s \times N_r \times N_f$), retains both amplitude and phase under the $e^{-i\omega t}$ convention, and directly supports Phase 2/3 multifrequency continuation and RQ2.
 
-Stacked complex vector $y \in \mathbb{C}^M$ ($M = N_{\text{src}} N_{\text{sens}} N_{\text{freq}}$) maps isometrically to real vector $[\operatorname{Re}(y), \operatorname{Im}(y)] \in \mathbb{R}^{2M}$ (`InverseProblemSpec.complex_to_real_vector`) so real and complex $L_2$ norms are never silently mixed.
+Stacked complex vector $y \in \mathbb{C}^M$ ($M = N_{\text{src}} N_{\text{sens}} N_{\text{freq}}$) maps isometrically to real vector $[\mathrm{Re}(y), \mathrm{Im}(y)] \in \mathbb{R}^{2M}$ (`InverseProblemSpec.complex_to_real_vector`) so real and complex $L_2$ norms are never silently mixed.
 
 ---
 
@@ -50,10 +50,10 @@ Implemented in `reconstruction/objectives.py`:
 
 1. **Complex Data Residual (`complex_residual`):**
    $$r(m) = F(m) - y \in \mathbb{C}^{N_{\text{src}} \times N_{\text{sens}} \times N_f}$$
-   Preserves source, sensor, and frequency ordering, and packs isometrically to $\mathbb{R}^{2M}$ via $[\operatorname{Re}(r), \operatorname{Im}(r)]$.
+   Preserves source, sensor, and frequency ordering, and packs isometrically to $\mathbb{R}^{2M}$ via $[\mathrm{Re}(r), \mathrm{Im}(r)]$.
 
 2. **Ordinary Complex Least-Squares (`least_squares_objective`):**
-   $$J_{\text{LS}}(m) = \frac{1}{2} \| r(m) \|_2^2 = \frac{1}{2} \sum_{j=1}^M \left( (\operatorname{Re} r_j)^2 + (\operatorname{Im} r_j)^2 \right) = \frac{1}{2} \sum_{j=1}^M \overline{r_j}\, r_j$$
+   $$J_{\text{LS}}(m) = \frac{1}{2} \| r(m) \|_2^2 = \frac{1}{2} \sum_{j=1}^M \left( (\mathrm{Re} r_j)^2 + (\mathrm{Im} r_j)^2 \right) = \frac{1}{2} \sum_{j=1}^M \overline{r_j}\, r_j$$
    Always uses complex conjugation (never unconjugated $r^T r$).
 
 3. **Weighted Least-Squares (`weighted_least_squares_objective`):**
@@ -62,7 +62,7 @@ Implemented in `reconstruction/objectives.py`:
 
 4. **Circular Complex Gaussian Negative Log-Likelihood (`gaussian_nll_objective`):**
    Under $\varepsilon_{\text{Re}}, \varepsilon_{\text{Im}} \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_{\text{comp}}^2)$ ($\mathbb{E}[|\varepsilon|^2] = 2\sigma_{\text{comp}}^2$):
-   $$J_{\text{NLL}}(m) = \sum_{j=1}^M \left(\frac{(\operatorname{Re} r_j)^2}{2\sigma_{\text{comp}}^2} + \frac{(\operatorname{Im} r_j)^2}{2\sigma_{\text{comp}}^2}\right) = \frac{\|r(m)\|_2^2}{2\sigma_{\text{comp}}^2} = J_W(m)\big|_{w = 1/\sigma_{\text{comp}}}$$
+   $$J_{\text{NLL}}(m) = \sum_{j=1}^M \left(\frac{(\mathrm{Re} r_j)^2}{2\sigma_{\text{comp}}^2} + \frac{(\mathrm{Im} r_j)^2}{2\sigma_{\text{comp}}^2}\right) = \frac{\|r(m)\|_2^2}{2\sigma_{\text{comp}}^2} = J_W(m)\big|_{w = 1/\sigma_{\text{comp}}}$$
    *(Normalization note: if one instead whitens by total complex noise standard deviation $\sqrt{2}\,\sigma_{\text{comp}}$, one obtains $\frac{1}{2}\|r\|_2^2/(2\sigma_{\text{comp}}^2) = \|r\|_2^2 / (4\sigma_{\text{comp}}^2)$, differing by a constant factor of $0.5$ that rescales $\lambda$ when combined with regularisation $\lambda R(m)$.)*
 
 5. **Diagnostic Metrics (`residual_metrics`, `objective_breakdown`):**

@@ -36,7 +36,7 @@ Full derivations, variable definitions, and sign conventions are documented in [
 - **Acoustic Wave Equation (Model B — Constant-Density Heterogeneous Medium):**
   $$\frac{1}{c(\mathbf{x})^2}\frac{\partial^2 p}{\partial t^2} - \nabla^2 p = s_p(\mathbf{x}, t)$$
 - **Finite-Difference Time-Domain (FDTD):** Explicit second-order central differences with exact CFL stability enforcement ($c_{\max}\Delta t \sqrt{1/\Delta x^2 + 1/\Delta y^2} \le 1$) and polynomial sponge absorbing boundaries.
-- **Helmholtz Equation & Complex Measurements:** Under $p(\mathbf{x}, t) = \operatorname{Re}[P(\mathbf{x})e^{-i\omega t}]$, complex frequency-domain phasors satisfy $\nabla^2 P + (\omega/c(\mathbf{x}))^2 P = -S_p$, parameterised via dimensionless squared-slowness contrast $m(\mathbf{x}) = (c_0/c(\mathbf{x}))^2 - 1$.
+- **Helmholtz Equation & Complex Measurements:** Under $p(\mathbf{x}, t) = \mathrm{Re}[P(\mathbf{x})e^{-i\omega t}]$, complex frequency-domain phasors satisfy $\nabla^2 P + (\omega/c(\mathbf{x}))^2 P = -S_p$, parameterised via dimensionless squared-slowness contrast $m(\mathbf{x}) = (c_0/c(\mathbf{x}))^2 - 1$.
 - **Inverse Scattering & Ill-Posedness:** Synthetic observations follow:
   $$y = F(m) + \varepsilon$$
   where $F$ is the forward operator, $m$ is the unknown medium contrast, and $\varepsilon$ is additive circular complex Gaussian noise. Regularised inversion aims to solve:

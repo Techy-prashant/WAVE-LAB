@@ -69,7 +69,7 @@ Notice that expanding $\nabla \cdot (\rho^{-1}\nabla p) = \rho^{-1}\nabla^2 p + 
 
 ### Model D: Frequency-Domain Helmholtz Equations (Phase 2/3 Multifrequency & RQ2)
 
-Under the explicit time-harmonic convention $p(\mathbf{x}, t) = \operatorname{Re}\!\left[P(\mathbf{x})\, e^{-i\omega t}\right]$ (so $\partial_t \leftrightarrow -i\omega$ and $\partial_t^2 \leftrightarrow -\omega^2$):
+Under the explicit time-harmonic convention $p(\mathbf{x}, t) = \mathrm{Re}\!\left[P(\mathbf{x})\, e^{-i\omega t}\right]$ (so $\partial_t \leftrightarrow -i\omega$ and $\partial_t^2 \leftrightarrow -\omega^2$):
 
 - **Homogeneous Helmholtz:**
   $$\nabla^2 P(\mathbf{x}) + k_0^2 P(\mathbf{x}) = -S(\mathbf{x}, \omega), \qquad k_0 = \frac{\omega}{c_0}$$
@@ -118,7 +118,7 @@ With the $e^{-i\omega t}$ convention, outgoing radiating waves behave asymptotic
 - **Virtual Sensors (`sensors.py`, Implemented M1.2B):**
   `SensorArray1D` and `SensorArray2D` support point, linear, circular/ring ($\theta$ counter-clockwise from $+x$ in radians), and rectangular grid arrays in SI metres, reusing `Grid1D/2D.interpolation_weights`. When a `SpongeConfig` is supplied, sensors are validated to lie strictly inside the undamped physical interior unless `allow_in_sponge=True`.
 - **Frequency-Domain Extraction (`frequency.py`, Implemented M1.2B):**
-  Under $p(\mathbf{x}, t) = \operatorname{Re}[P(\mathbf{x})e^{-i\omega t}]$, complex phasors are extracted via positive-exponential projection $\frac{2}{\sum w_k}\sum_k w_k p(\mathbf{x}, t_k)e^{+i\omega t_k}$ (and conjugated `rfft` spectra). Requires uniform time sampling, $f < f_{\text{Nyquist}} = 1/(2\Delta t)$, explicit transient exclusion via `t_start` (warns if omitted), and optional `trim_to_cycles=True` to suppress off-bin spectral leakage for single-tone steady-state signals. Frequency resolution is $\Delta f = 1 / T_w$.
+  Under $p(\mathbf{x}, t) = \mathrm{Re}[P(\mathbf{x})e^{-i\omega t}]$, complex phasors are extracted via positive-exponential projection $\frac{2}{\sum w_k}\sum_k w_k p(\mathbf{x}, t_k)e^{+i\omega t_k}$ (and conjugated `rfft` spectra). Requires uniform time sampling, $f < f_{\text{Nyquist}} = 1/(2\Delta t)$, explicit transient exclusion via `t_start` (warns if omitted), and optional `trim_to_cycles=True` to suppress off-bin spectral leakage for single-tone steady-state signals. Frequency resolution is $\Delta f = 1 / T_w$.
 - **Normal-Incidence Planar Interface Validation (`test_interface_validation.py`, Implemented M1.2B):**
   Incident, reflected, and transmitted waves are separated by subtracting a homogeneous control simulation ($c \equiv c_1$) from the layered simulation ($p_{\text{refl}} = p_{\text{total}} - p_{\text{inc}}$). Measured amplitudes are compared against $R = (c_2 - c_1)/(c_2 + c_1)$ and $T = 2c_2/(c_1 + c_2)$, which hold **strictly under normal incidence, equal density ($\rho_1 = \rho_2$), and scalar pressure continuity**—never for oblique incidence or variable-density media.
 
@@ -148,7 +148,7 @@ See [inverse-problem-formulation.md](inverse-problem-formulation.md) for the com
 1. **PDE Formulation Path:** Start Milestone 1.1 with **2nd-order scalar pressure FDTD** ($\frac{1}{c^2}\partial_{tt}p = \nabla^2 p + s_p$) for mathematical clarity and direct verification against 1D/2D analytical benchmarks; later add **1st-order staggered-grid velocity-pressure $(\mathbf{v}, p)$ FDTD** for variable-density media $\rho(\mathbf{x})$ (RQ3) and CPML boundaries.
 2. **Array Indexing & Source/Sign Convention:**
    - Grid arrays use `(nx, ny)` (`indexing="ij"`), so `p[i, j]` corresponds directly to $p(x_i, y_j)$.
-   - Time-harmonic convention: $p(\mathbf{x}, t) = \operatorname{Re}[P(\mathbf{x})e^{-i\omega t}]$, with time-domain PDE $\frac{1}{c(\mathbf{x})^2}\partial_{tt} p - \nabla^2 p = s_p(\mathbf{x}, t)$ and matching Helmholtz RHS $\nabla^2 P + \frac{\omega^2}{c(\mathbf{x})^2}P = -S_p(\mathbf{x}, \omega)$.
+   - Time-harmonic convention: $p(\mathbf{x}, t) = \mathrm{Re}[P(\mathbf{x})e^{-i\omega t}]$, with time-domain PDE $\frac{1}{c(\mathbf{x})^2}\partial_{tt} p - \nabla^2 p = s_p(\mathbf{x}, t)$ and matching Helmholtz RHS $\nabla^2 P + \frac{\omega^2}{c(\mathbf{x})^2}P = -S_p(\mathbf{x}, \omega)$.
    - Point sources are soft additive injections scaled by $1/\Delta x$ (1D) or $1/(\Delta x \Delta y)$ (2D) via linear/bilinear spatial weights.
 3. **Default Physical Reference Scale:** Use **water/ultrasound SI defaults** ($c_0 = 1500\text{ m/s}$, $0.2\text{ m} \times 0.2\text{ m}$ domain, $f_0 \sim 50\text{–}150\text{ kHz}$) for physical benchmarks and notebooks, alongside clean **dimensionless** ($c_0 = 1.0$, $L = 1.0$) analytical and convergence tests. (The solver accepts arbitrary positive SI parameters.)
 4. **Absorbing Boundary Strategy (Milestone 1.2):** Start with a **smooth sponge damping layer** on the 2nd-order scalar solver (transparent derivation and straightforward reflection testing), upgrading to **CPML** when introducing the 1st-order staggered-grid solver.

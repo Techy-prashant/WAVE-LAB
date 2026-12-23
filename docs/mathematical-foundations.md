@@ -52,7 +52,7 @@ Before trusting 2D simulations, notice a subtle mathematical fact about PDEs:
      turning the convolution into a smooth integrand suited to composite Gauss–Legendre quadrature.
 ### Phasor Extraction & Normal-Incidence Equal-Density Interface Formulas
 
-Writing a steady-state wave at angular frequency $\omega = 2\pi f$ as $p(t) = \operatorname{Re}[P e^{-i\omega t}] = |P|\cos(\omega t - \phi)$ (with $P = |P|e^{i\phi}$) means $p(t) = \frac{1}{2}P e^{-i\omega t} + \frac{1}{2}P^* e^{+i\omega t}$. Multiplying by $e^{+i\omega t}$ (positive exponent!) and averaging over an integer number of periods isolates $P$ with the exact phase sign $+\phi$.
+Writing a steady-state wave at angular frequency $\omega = 2\pi f$ as $p(t) = \mathrm{Re}[P e^{-i\omega t}] = |P|\cos(\omega t - \phi)$ (with $P = |P|e^{i\phi}$) means $p(t) = \frac{1}{2}P e^{-i\omega t} + \frac{1}{2}P^* e^{+i\omega t}$. Multiplying by $e^{+i\omega t}$ (positive exponent!) and averaging over an integer number of periods isolates $P$ with the exact phase sign $+\phi$.
 
 At a flat interface between $c_1$ and $c_2$ under **normal incidence** and **equal density** ($\rho_1 = \rho_2 = \rho_0$), continuity of pressure ($1 + R = T$) and normal pressure gradient ($k_1(1 - R) = k_2 T$ with $k_j = \omega / c_j$) yields:
 
@@ -66,7 +66,7 @@ When $c_2 < c_1$, $R < 0$ (reflected wave flips sign); when $c_2 > c_1$, $R > 0$
 
 Any linear wave signal can be decomposed into pure oscillations at angular frequency $\omega = 2\pi f$ ($\text{rad/s}$):
 
-$$p(\mathbf{x}, t) = \operatorname{Re}\!\left[ P(\mathbf{x})\, e^{-i\omega t} \right]$$
+$$p(\mathbf{x}, t) = \mathrm{Re}\!\left[ P(\mathbf{x})\, e^{-i\omega t} \right]$$
 
 Because $\frac{\partial}{\partial t} e^{-i\omega t} = -i\omega e^{-i\omega t}$ and $\frac{\partial^2}{\partial t^2} e^{-i\omega t} = -\omega^2 e^{-i\omega t}$, substituting into $\frac{1}{c(\mathbf{x})^2} \frac{\partial^2 p}{\partial t^2} = \nabla^2 p$ removes time derivatives entirely and yields the **Helmholtz equation**:
 
@@ -163,6 +163,6 @@ Near the Maximum A Posteriori (MAP) estimate $m_{\text{MAP}}$, a second-order Ta
 $$\Gamma_{\text{post}} \approx \left( J^T \Sigma_\varepsilon^{-1} J + \Gamma_{\text{prior}}^{-1} \right)^{-1}$$
 
 Diagonal entries of $\Gamma_{\text{post}}$ give a spatial **uncertainty map** (variance at each pixel). This directly connects to **RQ1** and **RQ2**:
-- **A-optimal / Expected Variance Reduction:** pick the next sensor location $\mathbf{x}_r$ or frequency $f$ that minimizes $\operatorname{tr}(\Gamma_{\text{post}}^{\text{new}})$.
+- **A-optimal / Expected Variance Reduction:** pick the next sensor location $\mathbf{x}_r$ or frequency $f$ that minimizes $\mathrm{tr}(\Gamma_{\text{post}}^{\text{new}})$.
 - **D-optimal / Mutual Information:** pick the design maximizing $\log \det(\Gamma_{\text{post}}^{-1})$, corresponding to maximum information gain about $m$.
 - **Critical caveat:** Under **RQ3** physical-model mismatch, $F$ is biased, so $\Gamma_{\text{post}}$ can become **overconfident** unless model discrepancy is explicitly accounted for!
