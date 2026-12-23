@@ -1,53 +1,84 @@
+<div align="center">
+
 # WAVE-LAB
 ### The Mathematics of Seeing the Invisible
 
-WAVE-LAB is an open computational research project exploring acoustic wave propagation, inverse scattering, and the reconstruction of hidden material properties from limited and noisy measurements.
+**Computational acoustics. Inverse scattering. Scientific exploration.**
+
+[![Phase 1](https://img.shields.io/badge/Phase_1-Forward_FDTD_Validated-2ea44f)](#5-current-capabilities)
+[![Phase 2.2A](https://img.shields.io/badge/Phase_2.2A-Objectives_Implemented-0969da)](#5-current-capabilities)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab)](#8-installation-and-quick-start)
+[![Code License](https://img.shields.io/badge/Code_License-MIT-black)](LICENSE)
+[![Data License](https://img.shields.io/badge/Dataset_%26_Figures-CC_BY_4.0-lightgrey)](#13-contributing-licensing-and-contact)
+
+<br>
+
+![WAVE-LAB 2D Acoustic Wave Propagation and Scattering](docs/figures/hero_wave_propagation.png)
+
+*Three-stage 2D scalar FDTD simulation (`dx = 1 mm`, `60 kHz` Ricker source, polynomial sponge ABC) showing wavefront propagation and scattering across an illustrative heterogeneous inclusion.*
+
+</div>
 
 ---
 
-## 1. The Research Question
+## 1. Project Overview
 
-> *Can we infer the hidden properties of a material by sending acoustic waves through it, observing how they scatter, and analysing measurements collected by virtual sensors?*
+**WAVE-LAB** is an open computational research laboratory investigating how hidden material properties can be inferred from acoustic wave measurements. Rather than building a black-box simulator, every module is developed to test mathematical and physical hypotheses under controlled numerical conditions—separating forward wave physics, virtual measurement acquisition, and inverse-problem formulation.
 
-WAVE-LAB separates computational imaging into two complementary problems:
-
-- **The Forward Problem (Implemented & Validated):** Given a known acoustic medium $c(\mathbf{x})$, source waveform, and boundary conditions, solve the wave equation numerically to predict pressure fields $p(\mathbf{x}, t)$ and record virtual sensor signals $y = F(m)$.
-- **The Inverse Problem (Formulation & Objectives Implemented; Reconstruction Not Yet Completed):** Given only noisy sensor measurements $y$ and known source/sensor geometry (with the true medium hidden), estimate the unknown medium parameters $m(\mathbf{x})$.
-
----
-
-## 2. Why It Matters
-
-Acoustic inverse scattering underpins a wide range of scientific and engineering imaging modalities:
-
-- **Medical ultrasound tomography** (imaging soft-tissue sound-speed variations).
-- **Non-destructive testing** (detecting internal voids or inclusions in engineered materials).
-- **Material characterisation & geophysical imaging** (inferring subsurface or internal structure from boundary recordings).
-- **Scientific computing & experimental design** (studying how sensor placement and frequency selection affect ill-posed inverse problems).
-
-*Scope note:* All current WAVE-LAB results are **synthetic numerical experiments** under linear constant-density acoustics; clinical or experimental field imaging capability is not claimed.
+| **The Research Question** | **What Currently Works** | **What's Next** |
+|---|---|---|
+| Can we reconstruct hidden material properties by observing how acoustic waves propagate through and scatter from an unknown medium—even with sparse, noisy sensors and imperfect physical models? | • 1D & 2D scalar FDTD solvers<br>• Heterogeneous constant-density media<br>• Polynomial sponge absorbing boundaries<br>• Virtual sensor arrays (point, linear, ring, grid)<br>• $e^{-i\omega t}$ phasor & FFT extraction<br>• Planar interface reflection validation<br>• Squared-slowness parameterisation & complex objectives | • Regularisation ($L_2$, Tikhonov, TV)<br>• Adjoint-state gradients & Taylor checks<br>• First baseline inverse reconstructions on blind benchmark `INV-001`<br>• Adaptive sensor & frequency selection (RQ1–RQ3) |
 
 ---
 
-## 3. Scientific Foundations
+## 2. Research Question and Motivation
 
-Full derivations, variable definitions, and sign conventions are documented in [docs/scientific-model.md](docs/scientific-model.md), [docs/mathematical-foundations.md](docs/mathematical-foundations.md), and [docs/inverse-problem-formulation.md](docs/inverse-problem-formulation.md).
+> *How can we obtain the most useful information about an unknown physical environment using a limited number of acoustic measurements, when observations contain noise and our forward physical model is imperfect?*
+
+In medical ultrasound tomography, non-destructive material testing, and geophysical imaging, the interior of an object cannot be observed directly. Instead, waves are emitted from boundary sources, scattered by internal heterogeneities, and recorded by a finite number of sensors. Recovering the interior medium $m(\mathbf{x})$ from boundary data $y = F(m) + \varepsilon$ is **ill-posed**: sparse apertures create non-uniqueness, noise destabilises inversion, and multiple scattering makes $F(m)$ nonlinear.
+
+*Scope note:* All current WAVE-LAB experiments are **synthetic numerical studies** under linear constant-density acoustics. Clinical or physical hardware imaging capability is not claimed.
+
+---
+
+## 3. Visual Results and Experiments
+
+All visuals below are generated directly from the `wave_lab` solver and measurement pipeline (using an illustrative toy scatterer; `INV-001`'s true target remains withheld).
+
+### Wave Propagation & Wavefield Scattering
+
+Isolating the scattered field $p_{\text{scat}} = p_{\text{total}} - p_{\text{incident}}$ reveals how an unknown inclusion perturbs an incoming acoustic wave:
+
+![Wavefield Separation: Incident, Total, and Scattered Fields](docs/figures/scattering_interface.png)
+
+### Virtual Sensor Measurements & Frequency Analysis
+
+Virtual sensor arrays record time-domain pressure traces at sub-cell interpolated coordinates (`SensorArray2D`), which are transformed into complex $e^{-i\omega t}$ pressure phasors (`extract_phasors`) and broadband spectra (`extract_fft_spectrum`):
+
+| Virtual Sensor Array & Scattered Seismograms | Spectral Content & Complex Phasor Response |
+|---|---|
+| ![Virtual Sensor Array and Scattered Seismograms](docs/figures/sensor_measurements.png) | ![Frequency Analysis and Complex Phasors](docs/figures/frequency_analysis.png) |
+
+---
+
+## 4. Scientific and Mathematical Foundations
+
+Detailed derivations, units, and sign conventions are maintained in [docs/scientific-model.md](docs/scientific-model.md), [docs/mathematical-foundations.md](docs/mathematical-foundations.md), and [docs/inverse-problem-formulation.md](docs/inverse-problem-formulation.md).
 
 - **Acoustic Wave Equation (Model B — Constant-Density Heterogeneous Medium):**
   $$\frac{1}{c(\mathbf{x})^2}\frac{\partial^2 p}{\partial t^2} - \nabla^2 p = s_p(\mathbf{x}, t)$$
-- **Finite-Difference Time-Domain (FDTD):** Explicit second-order central differences with exact CFL stability enforcement ($c_{\max}\Delta t \sqrt{1/\Delta x^2 + 1/\Delta y^2} \le 1$) and polynomial sponge absorbing boundaries.
-- **Helmholtz Equation & Complex Measurements:** Under $p(\mathbf{x}, t) = \mathrm{Re}[P(\mathbf{x})e^{-i\omega t}]$, complex frequency-domain phasors satisfy $\nabla^2 P + (\omega/c(\mathbf{x}))^2 P = -S_p$, parameterised via dimensionless squared-slowness contrast $m(\mathbf{x}) = (c_0/c(\mathbf{x}))^2 - 1$.
-- **Inverse Scattering & Ill-Posedness:** Synthetic observations follow:
-  $$y = F(m) + \varepsilon$$
-  where $F$ is the forward operator, $m$ is the unknown medium contrast, and $\varepsilon$ is additive circular complex Gaussian noise. Regularised inversion aims to solve:
-  $$m^* = \arg\min_m \left[ \|F(m) - y\|_2^2 + \lambda \|Lm\|_2^2 \right]$$
-  balancing data misfit against prior regularisation $\lambda\|Lm\|_2^2$ to tame ill-posedness and noise amplification. *At the current stage, the forward solver, inverse parameterisation, complex data-misfit objectives, and blind benchmark dataset are implemented; regularisation, adjoint gradients, and optimisation solvers are not yet completed.*
-
-![2D Acoustic Wavefield Snapshot](docs/figures/wave_propagation_2d.png)
+- **Explicit 2D FDTD & CFL Stability:** Central second-order finite differences enforce:
+  $$c_{\max}\Delta t \sqrt{\frac{1}{\Delta x^2} + \frac{1}{\Delta y^2}} \leq 1$$
+- **Time-Harmonic Helmholtz & Squared-Slowness Parameterisation:** Under $p(\mathbf{x}, t) = \mathrm{Re}\left[P(\mathbf{x})e^{-i\omega t}\right]$, the unknown medium is parameterised as dimensionless squared-slowness contrast $m(\mathbf{x}) = \left(\frac{c_0}{c(\mathbf{x})}\right)^2 - 1$.
+- **Inverse Problem & Regularised Objective:** Synthetic measurements follow:
+  $$y = F(m) + \epsilon$$
+  where $\epsilon$ is circular complex Gaussian noise. Regularised inversion targets:
+  $$m^* = \arg\min_m \left[ \frac{1}{2}\|F(m) - y\|_2^2 + \lambda\|Lm\|_2^2 \right]$$
+  *Current status:* Forward simulation, parameterisation, complex data-misfit objectives, and noise calibration are implemented; regularisation $\lambda\|Lm\|_2^2$, adjoint gradients, and optimisation solvers are **not yet completed**.
 
 ---
 
-## 4. Current Progress
+## 5. Current Capabilities
 
 | Component | Status |
 |---|---|
@@ -70,27 +101,22 @@ Full derivations, variable definitions, and sign conventions are documented in [
 
 ---
 
-## 5. Numerical Validation
+## 6. Validation and Test Results
 
-All implemented forward and objective modules are verified via automated `pytest` suites:
+Every implemented module is verified against analytical solutions, convergence benchmarks, and unit tests (`57 passed` in clean-environment `pytest` with one documented coarse-grid PPW warning in a fast synthetic unit test):
 
-- **1D & 2D FDTD Convergence:** Second-order $O(\Delta x^2, \Delta t^2)$ convergence verified against 1D d'Alembert, 1D/2D standing modes, and 1D/2D free-space Green's convolutions (including unequal-spacing 2D grids).
-- **2D Smooth Heterogeneous Self-Convergence:** Measured Cauchy convergence rate of `~2.0006` across refined grids on a smooth Gaussian anomaly.
-- **2D Sponge Reflection Benchmark:** Maximum relative boundary reflection of `~0.0044` (`-47.13 dB`) against an oversized reflection-free reference domain (`45`-cell polynomial sponge in homogeneous 2D medium).
+- **1D & 2D Analytical & Convergence Benchmarks:** Second-order $O(\Delta x^2, \Delta t^2)$ convergence verified against 1D d'Alembert, 1D/2D standing modes, and 1D/2D free-space Green's convolutions.
+- **Smooth Heterogeneous Self-Convergence:** Measured Cauchy convergence rate of `~2.0006` across refined 2D grids.
+- **Sponge Boundary Reflection Benchmark:** Maximum relative boundary reflection of `~0.0044` (`-47.13 dB`) in 2D (`45`-cell polynomial sponge) against an oversized reflection-free reference domain.
 - **Normal-Incidence Interface Validation:** Separated incident, reflected, and transmitted phasors match equal-density normal-incidence predictions $R = (c_2 - c_1)/(c_2 + c_1)$ and $T = 2c_2/(c_1 + c_2)$ within `0.3%–2.0%` DFT error in 1D and 2D.
-- **Public Test Suite:** Verified with `pytest` covering physics, numerical FDTD/sponge/interface validation, virtual sensors/phasors, inverse parameterisation, complex residuals, and objective functions.
 
-| Toy Heterogeneous Medium (Illustrative) | 1D FDTD Spatial Convergence |
+| 1D FDTD Spatial Grid Convergence | `INV-001` Blind Acquisition Geometry & ROI |
 |---|---|
-| ![Toy Heterogeneous Medium](docs/figures/heterogeneous_toy_medium.png) | ![1D FDTD Spatial Convergence](docs/figures/numerical_validation_convergence.png) |
-
-| `INV-001` Blind Acquisition Geometry | Extracted 60 kHz Phasor Amplitude & Phase |
-|---|---|
-| ![INV-001 Blind Acquisition Geometry](docs/figures/virtual_sensor_ring.png) | ![Frequency Amplitude and Phase](docs/figures/frequency_amplitude_phase.png) |
+| ![1D FDTD Spatial Convergence](docs/figures/numerical_validation_convergence.png) | ![INV-001 Blind Acquisition Geometry](docs/figures/virtual_sensor_ring.png) |
 
 ---
 
-## 6. Architecture
+## 7. Architecture and Repository Structure
 
 ```text
 WAVE-LAB/
@@ -102,28 +128,18 @@ WAVE-LAB/
 │   ├── uncertainty/        # noise.py
 │   ├── experiment_design/  # Planned (Phase 3)
 │   └── visualization.py    # Matplotlib wavefield, seismogram & spectral plots
-├── tests/                  # Automated pytest verification suite
-├── notebooks/              # Educational notebooks (simulations/ & reconstruction/)
-├── experiments/inverse/INV-001/  # Blind synthetic dataset (reconstruction_data.npz, config.json)
+├── tests/                  # physics/, numerical/, measurements/, reconstruction/
+├── notebooks/              # simulations/ & reconstruction/ educational notebooks
+├── experiments/inverse/INV-001/  # Blind dataset (reconstruction_data.npz, config.json)
 ├── docs/                   # Scientific model, math foundations, inverse formulation & figures
 └── paper/                  # Planned research manuscript directory
 ```
 
-See [docs/architecture.md](docs/architecture.md) for module boundaries and [experiments/inverse/INV-001/README.md](experiments/inverse/INV-001/README.md) for the blind dataset specification.
+See [docs/architecture.md](docs/architecture.md) for module boundaries and [docs/math-rendering-test.md](docs/math-rendering-test.md) for equation rendering checks.
 
 ---
 
-## 7. Research Questions (Ongoing)
-
-WAVE-LAB is designed to investigate three connected research questions (not yet claimed as established contributions):
-
-1. **Adaptive Sensor Placement:** Can we choose the next sensor position intelligently based on current reconstruction uncertainty?
-2. **Adaptive Frequency Selection:** Can a small, selected set of frequencies achieve comparable or better reconstruction at lower cost than dense broadband sweeps?
-3. **Robustness to Model Mismatch:** How severely does reconstruction degrade under imperfect physical assumptions (wrong background sound speed, sensor-position errors, unmodelled attenuation/density), and how can we mitigate it?
-
----
-
-## 8. Installation and Reproducibility
+## 8. Installation and Quick Start
 
 ```bash
 git clone https://github.com/Techy-prashant/WAVE-LAB.git
@@ -138,13 +154,43 @@ pip install -e ".[dev]"
 pytest -v
 ```
 
-See [docs/installation.md](docs/installation.md) for details (including `uv` setup).
+See [docs/installation.md](docs/installation.md) for `uv` setup instructions.
 
 ---
 
-## 9. Research Literature
+## 9. Reproducing Experiments
 
-Key foundational references informing WAVE-LAB:
+- **Run the full verification suite:** `pytest -v`
+- **Explore interactive simulations & blind dataset loading:**
+  - [notebooks/simulations/01_sensors_frequency_and_interface.ipynb](notebooks/simulations/01_sensors_frequency_and_interface.ipynb)
+  - [notebooks/reconstruction/02_inverse_problem_and_synthetic_data.ipynb](notebooks/reconstruction/02_inverse_problem_and_synthetic_data.ipynb)
+- **Blind benchmark (`INV-001`):** See [experiments/inverse/INV-001/README.md](experiments/inverse/INV-001/README.md). To avoid the inverse crime, forward measurements (`dx = 0.5 mm`) and intended reconstruction grids (`dx = 2.0 mm`) are decoupled, and the true inclusion field is withheld.
+
+---
+
+## 10. Current Limitations
+
+- **Constant-density scalar acoustics (Model B):** Varies $c(\mathbf{x})$ at uniform $\rho_0$, omitting variable density $\rho(\mathbf{x})$, attenuation, elastic shear waves, and nonlinearity.
+- **Approximate sponge boundaries:** Polynomial scalar sponges are frequency-dependent and require $2\text{–}4\lambda_0$ padding; CPML is deferred to future staggered-grid solvers.
+- **Numerical dispersion:** Second-order FDTD requires $\ge 10\text{–}15$ points per minimum wavelength ($\text{PPW}$).
+- **Synthetic data only:** No physical laboratory measurements are included yet.
+- **Reconstruction not yet completed:** Regularisation, adjoint-state gradients, and optimisation solvers are still under development.
+
+---
+
+## 11. Research Roadmap
+
+WAVE-LAB is structured around three interconnected research questions (ongoing investigations, not yet claimed results):
+
+1. **RQ1 — Adaptive Sensor Placement:** Selecting informative sensor locations using posterior uncertainty.
+2. **RQ2 — Adaptive Frequency Selection:** Balancing low-frequency basin widening against high-frequency resolution under cost and noise budgets.
+3. **RQ3 — Robustness to Model Mismatch:** Quantifying and mitigating errors from wrong background sound speed, sensor jitter, and unmodelled physics.
+
+Future publications and LaTeX source will live in [paper/README.md](paper/README.md) (`manuscript.tex`, `references.bib`, `figures/`, `manuscript.pdf`).
+
+---
+
+## 12. References and Citations
 
 - D. Colton and R. Kress, *Inverse Acoustic and Electromagnetic Scattering Theory*, 4th ed., Springer, 2019 (`DOI: 10.1007/978-3-030-30351-8`).
 - G. Bao, *"Mathematical analysis and numerical methods for inverse scattering problems,"* *Proc. ICM 2022*, Vol. 7, EMS Press, pp. 5034–5055 (`DOI: 10.4171/ICM2022/5`).
@@ -152,28 +198,13 @@ Key foundational references informing WAVE-LAB:
 - A. Javaherian and B. T. Cox, *"Ray-based inversion accounting for scattering for biomedical ultrasound tomography,"* *Inverse Problems* 37(11), 115003 (2021), `DOI: 10.1088/1361-6420/ac28ed`.
 - B. E. Treeby and B. T. Cox, *"k-Wave: MATLAB toolbox for the simulation and reconstruction of photoacoustic wave fields,"* *J. Biomed. Opt.* 15(2), 021314 (2010), `DOI: 10.1117/1.3360308`.
 
----
-
-## 10. Limitations
-
-- **Constant-density scalar acoustics (Model B):** Varies $c(\mathbf{x})$ at uniform density $\rho_0$, omitting variable density $\rho(\mathbf{x})$, elastic shear waves, attenuation, and nonlinear propagation.
-- **Approximate sponge boundaries:** Polynomial scalar sponges are frequency-dependent and require $2\text{–}4\lambda_0$ padding; CPML is not yet implemented.
-- **Numerical dispersion:** Second-order FDTD requires $\ge 10\text{–}15$ points per minimum wavelength ($\text{PPW}$) to control phase errors.
-- **Synthetic data only:** All benchmarks use synthetic simulations; no physical hardware measurements are included.
-- **Reconstruction not yet completed:** Regularisation, adjoint gradients, and optimisation solvers are still under development.
+For citation metadata, see [CITATION.cff](CITATION.cff).
 
 ---
 
-## 11. Research Paper
-
-See [paper/README.md](paper/README.md) for the planned manuscript structure (`manuscript.tex`, `references.bib`, `figures/`, `manuscript.pdf`). No manuscript or PDF is published yet.
-
----
-
-## 12. Citation, Licensing, and Contribution
+## 13. Contributing, Licensing, and Contact
 
 - **Code License:** [MIT License](LICENSE)
 - **Synthetic Dataset (`experiments/inverse/INV-001/`) & Figures (`docs/figures/`):** **CC BY 4.0**
 - **Future Research Paper (`paper/`):** **CC BY 4.0** (subject to eventual publication venue requirements)
-- **Citation:** See [CITATION.cff](CITATION.cff)
 - **Contributing & Security:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md)
