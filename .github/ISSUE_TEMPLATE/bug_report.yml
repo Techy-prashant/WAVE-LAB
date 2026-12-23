@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report a numerical, physical, or software bug in WAVE-LAB.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear description of what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Code snippet, parameters, or test command to reproduce the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. observed behaviour
+      description: Include analytical expectations, error norms, or tracebacks if applicable.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Python version, OS, and commit hash.
+      placeholder: "Python 3.12, macOS / Ubuntu, commit ..."

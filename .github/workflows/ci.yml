@@ -34,3 +34,30 @@ jobs:
 
       - name: Run pytest suite
         run: pytest -v
+
+      - name: Check Markdown links and LaTeX compatibility
+        run: |
+          python -c '
+          import pathlib, re
+          root = pathlib.Path(".")
+          md_files = sorted(root.rglob("*.md"))
+          broken = []
+          link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+          for md in md_files:
+              text = md.read_text(encoding="utf-8")
+              assert "\\operatorname" not in text, f"Unsupported operatorname macro in {md}"
+              for m in link_re.finditer(text):
+                  t = m.group(1).strip()
+                  if t.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  tp = t.split("#", 1)[0]
+                  if tp and not (md.parent / tp).resolve().exists():
+                      broken.append((str(md), t))
+          assert not broken, f"Broken markdown links: {broken}"
+          print(f"Verified {len(md_files)} markdown files with 0 broken links.")
+          '
+
+      - name: Validate notebook execution
+        run: |
+          jupyter nbconvert --to notebook --execute --stdout notebooks/simulations/01_sensors_frequency_and_interface.ipynb > /dev/null
+          jupyter nbconvert --to notebook --execute --stdout notebooks/reconstruction/02_inverse_problem_and_synthetic_data.ipynb > /dev/null

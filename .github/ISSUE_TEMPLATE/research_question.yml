@@ -1,0 +1,22 @@
+name: Research Question
+description: Propose or discuss a scientific question related to acoustic inverse scattering, sensor placement, or frequency selection.
+title: "[Research]: "
+labels: ["research"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question
+      description: What scientific question or hypothesis would you like to investigate?
+    validations:
+      required: true
+  - type: textarea
+    id: math
+    attributes:
+      label: Mathematical / physical motivation
+      description: Relevant equations, assumptions, or literature references.
+  - type: textarea
+    id: baseline
+    attributes:
+      label: Suggested baselines & metrics
+      description: How should this be compared against existing methods?

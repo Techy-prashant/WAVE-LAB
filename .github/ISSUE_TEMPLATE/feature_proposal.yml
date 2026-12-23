@@ -1,0 +1,17 @@
+name: Feature Proposal
+description: Suggest a new capability, numerical method, or API improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature summary
+      description: Describe the proposed capability and how it supports WAVE-LAB's scientific goals.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation plan
+      description: How can correctness be verified (analytical solutions, convergence tests, gradient checks)?

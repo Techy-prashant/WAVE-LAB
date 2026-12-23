@@ -1,0 +1,24 @@
+name: Experiment Proposal
+description: Propose a numerical benchmark, validation test, or synthetic reconstruction experiment.
+title: "[Experiment]: "
+labels: ["numerical-validation", "research"]
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Experiment objective
+      description: What numerical or inverse-problem behaviour does this experiment test?
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Proposed setup & parameters
+      description: Domain size, frequencies, boundary conditions, noise model, and inverse-crime avoidance strategy.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Success / falsification criteria
+      description: Quantitative error metrics or convergence rates expected.

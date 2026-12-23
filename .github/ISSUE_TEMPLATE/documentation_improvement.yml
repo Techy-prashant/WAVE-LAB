@@ -1,0 +1,19 @@
+name: Documentation Improvement
+description: Report unclear equations, missing assumptions, or documentation gaps.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: location
+    attributes:
+      label: File or section
+      description: Link or path to the documentation or notebook.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Suggested improvement
+      description: What is unclear, missing, or inconsistent?
+    validations:
+      required: true
