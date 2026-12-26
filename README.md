@@ -31,6 +31,24 @@
 
 ---
 
+
+
+## Research Progress — December 2026
+
+The active research programme has progressed beyond the original public code snapshot. In the research workspace, Phases 2.2B–2.6.1 have developed and audited regularised inverse reconstruction, a frequency-domain Helmholtz forward/adjoint solver, multi-frequency experiments, robust inversion, mismatch analysis, and Laplace uncertainty estimation.
+
+**Latest research checkpoint:** Phase 2.6.1; 88 tests passed in the active research workspace (commit `632d57b`).
+
+Selected findings:
+- Reproduced the Phase 2.4 benchmark results exactly from their recorded configurations, including the 100 kHz, 40 kHz, joint multi-frequency, and sequential-continuation cases.
+- In the controlled 25 dB benchmark, joint 40/60/100 kHz inversion achieved relative squared-slowness error **0.4949**, compared with **1.3973** for the 100 kHz-only case (seed 42; benchmark-specific, not a universal performance claim).
+- Across ten repeated trials, Huber-robust inversion achieved mean relative error **0.4477 ± 0.0207** under the idealised source-calibration condition.
+- Corrected an attenuation-convergence issue traced to an undersized absorbing sponge; widening the sponge restored the measured 40 kHz convergence order to approximately **1.95–1.96**.
+- A bias–variance audit showed that deterministic reconstruction bias, especially near inclusion boundaries, remains a major limitation. Better uncertainty calibration alone does not remove this bias.
+- Discrepancy-aware uncertainty estimates improved held-out coverage, but coverage remained below the nominal 95.4% two-sigma target in several mismatch conditions.
+
+**Important release boundary:** This repository is still the curated public implementation snapshot through Phase 2.2A. The later research implementations, scripts, and machine-readable experiment outputs have not yet been fully mirrored here. The findings above describe the active research workspace and should not be interpreted as meaning that every later experiment can already be reproduced from this public checkout. See [the research progress report](docs/research-progress.md) for methods, conditions, limitations, and the next research questions.
+
 ## 2. Research Question and Motivation
 
 > *How can we obtain the most useful information about an unknown physical environment using a limited number of acoustic measurements, when observations contain noise and our forward physical model is imperfect?*
@@ -103,7 +121,7 @@ Detailed derivations, units, and sign conventions are maintained in [docs/scient
 
 ## 6. Validation and Test Results
 
-Every implemented module is verified against analytical solutions, convergence benchmarks, and unit tests (`57 passed` in clean-environment `pytest` with one documented coarse-grid PPW warning in a fast synthetic unit test):
+The original curated public snapshot recorded 57 passing tests for its Phase 1–2.2A implementation. The active research workspace has since reached **88 passing tests** at Phase 2.6.1. These are separate code snapshots; the later test count does not describe the code currently mirrored in this public repository. The Phase 2.6.1 report records reproducibility, adjoint, attenuation, identifiability, and uncertainty-calibration checks:
 
 - **1D & 2D Analytical & Convergence Benchmarks:** Second-order $O(\Delta x^2, \Delta t^2)$ convergence verified against 1D d'Alembert, 1D/2D standing modes, and 1D/2D free-space Green's convolutions.
 - **Smooth Heterogeneous Self-Convergence:** Measured Cauchy convergence rate of `~2.0006` across refined 2D grids.
@@ -174,7 +192,7 @@ See [docs/installation.md](docs/installation.md) for `uv` setup instructions.
 - **Approximate sponge boundaries:** Polynomial scalar sponges are frequency-dependent and require $2\text{–}4\lambda_0$ padding; CPML is deferred to future staggered-grid solvers.
 - **Numerical dispersion:** Second-order FDTD requires $\ge 10\text{–}15$ points per minimum wavelength ($\text{PPW}$).
 - **Synthetic data only:** No physical laboratory measurements are included yet.
-- **Reconstruction not yet completed:** Regularisation, adjoint-state gradients, and optimisation solvers are still under development.
+- **Public snapshot boundary:** The public code currently stops at the curated Phase 2.2A foundation; later inverse solvers and experiment scripts are not yet mirrored here.\n- **Research limitations:** Current inversion studies remain synthetic and use constant-density scalar acoustics. Local identifiability does not establish global uniqueness. Laplace uncertainty estimates remain affected by deterministic reconstruction bias, particularly near inclusion boundaries.
 
 ---
 
