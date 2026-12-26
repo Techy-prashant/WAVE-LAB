@@ -20,3 +20,14 @@ All notable curated public milestones of **WAVE-LAB** are documented here.
 ### Phase 2.2A — Complex Residuals & Reconstruction Objectives (Complete)
 - Implemented conjugate complex least-squares, amplitude-weighted least-squares, circular complex Gaussian negative log-likelihood, and per-axis residual breakdowns (`objectives.py`).
 - Added GitHub-compatible LaTeX documentation (`math-rendering-test.md`), issue templates, CI notebook/link checks, and research-lab visuals.
+
+
+## [2026-12-26] Research Progress Report Published
+
+### Active Research Workspace — Phase 2.2B–2.6.1
+- Published a research progress report covering inverse reconstruction, multi-frequency continuation, robust inversion, model mismatch, uncertainty calibration, reproducibility, and identifiability.
+- Recorded the Phase 2.6.1 checkpoint: 88 tests passed in the active research workspace at commit `632d57b`.
+- Documented the corrected attenuation convergence benchmark, bias–variance findings, pointwise coverage limitations, and requirements for Phase 3 experimental design.
+- Added candidate research questions for calibration-aware measurement budgeting, bias-aware sensor placement, residual-based model-mismatch diagnosis, cycle-skipping-aware frequency selection, and failure-aware sensor networks.
+- Clarified that the public code snapshot remains at Phase 2.2A; later implementation files and experiment artifacts are not yet fully mirrored in this repository.
+
